@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Add Player - Badminton Expense Splitter{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-md-6 offset-md-3">
+        <h1 class="page-title">
+            <i class="bi bi-person-plus"></i> Add New Player
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-4">
+                        <label for="name" class="form-label">Player Name</label>
+                        <input type="text" class="form-control form-control-lg" id="name" name="name" 
+                               required autofocus placeholder="e.g. John">
+                        <small class="form-text text-muted">Enter the player's full name</small>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> Add Player
+                        </button>
+                        <a href="{{ url_for('home') }}" class="btn btn-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card bg-light mt-4">
+            <div class="card-body">
+                <h6 class="card-title">
+                    <i class="bi bi-bulb"></i> Tip
+                </h6>
+                <p class="mb-0 small">
+                    Player profiles are saved for future use. You can reuse them when creating new splits.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

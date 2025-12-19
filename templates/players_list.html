@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Players - Badminton Expense Splitter{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-md-10 offset-md-1">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="page-title mb-0">
+                <i class="bi bi-people"></i> All Players
+            </h1>
+            <a href="{{ url_for('add_player') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Player
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        {% if players %}
+            <div class="row">
+                {% for player in players %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="bi bi-person-circle"></i> {{ player.name }}
+                                </h5>
+                                <p class="text-muted mb-3">
+                                    <small>Joined: {{ player.created_at.strftime('%d %b %Y') }}</small>
+                                </p>
+                                <p class="card-text mb-3">
+                                    <span class="badge bg-info">
+                                        {{ player.split_players|length }} Splits
+                                    </span>
+                                </p>
+                            </div>
+                            <div class="card-footer bg-light d-flex gap-2">
+                                <a href="{{ url_for('player_stats', player_id=player.id) }}" class="btn btn-sm btn-primary flex-grow-1">
+                                    <i class="bi bi-bar-chart"></i> View Stats
+                                </a>
+                                <form method="POST" action="{{ url_for('delete_player', player_id=player.id) }}" onsubmit="return confirm('Delete player \"{{ player.name }}\"? This removes them from all splits and payments.');">
+                                    <button type="submit" class="btn btn-sm btn-danger" title="Delete player">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info" role="alert">
+                <i class="bi bi-info-circle"></i>
+                No players yet. <a href="{{ url_for('add_player') }}">Add your first player</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

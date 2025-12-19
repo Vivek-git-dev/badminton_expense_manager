@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Badminton Expense Splitter{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-md-12">
+        <h1 class="page-title">
+            <i class="bi bi-bar-chart"></i> Dashboard
+        </h1>
+    </div>
+</div>
+
+<!-- Statistics -->
+<div class="row mb-5">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <h3>{{ stats.total_splits }}</h3>
+            <p>Total Splits</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <h3>{{ stats.total_players }}</h3>
+            <p>Total Players</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <h3>₹{{ "%.2f"|format(stats.total_amount) }}</h3>
+            <p>Total Expenses</p>
+        </div>
+    </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="row mb-5 g-3">
+    <div class="col-12 col-md-6">
+        <a href="{{ url_for('create_split') }}" class="btn btn-primary btn-lg w-100">
+            <i class="bi bi-plus-circle"></i> Create New Split
+        </a>
+    </div>
+    <div class="col-12 col-md-6">
+        <a href="{{ url_for('add_player') }}" class="btn btn-primary btn-lg w-100">
+            <i class="bi bi-person-plus"></i> Add New Player
+        </a>
+    </div>
+</div>
+
+<!-- Latest Splits -->
+<h2 class="page-title mt-5">
+    <i class="bi bi-clock-history"></i> Latest Splits
+</h2>
+
+{% if splits %}
+    <div class="row">
+        {% for split in splits %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card split-card" onclick="location.href='{{ url_for('view_split', split_id=split.id) }}'">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="card-title">
+                                <i class="bi bi-calendar3"></i>
+                                {{ split.date.strftime('%d %b %Y') }}
+                            </h5>
+                            <span class="badge badge-primary">
+                                ₹{{ "%.2f"|format(split.get_total_expense()) }}
+                            </span>
+                        </div>
+                        
+                        <p class="card-text mb-2">
+                            <strong>Court:</strong> ₹{{ "%.2f"|format(split.court_amount) }} ({{ split.total_hours }} hrs)<br>
+                            <strong>Shuttlecock:</strong> ₹{{ "%.2f"|format(split.shuttlecock_amount) }}
+                        </p>
+                        
+                        <div class="mb-3">
+                            <small class="text-muted">Players:</small><br>
+                            {% for sp in split.split_players[:3] %}
+                                <span class="badge bg-info">{{ sp.player.name }}</span>
+                            {% endfor %}
+                            {% if split.split_players|length > 3 %}
+                                <span class="badge bg-secondary">+{{ split.split_players|length - 3 }} more</span>
+                            {% endif %}
+                        </div>
+                        
+                        {% if split.notes %}
+                            <p class="small text-muted mb-0">
+                                <i class="bi bi-chat-left-text"></i> {{ split.notes[:50] }}...
+                            </p>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-light">
+                        <a href="{{ url_for('view_split', split_id=split.id) }}" class="btn btn-sm btn-primary w-100">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info" role="alert">
+        <i class="bi bi-info-circle"></i> No splits yet. <a href="{{ url_for('create_split') }}">Create your first split</a>
+    </div>
+{% endif %}
+{% endblock %}

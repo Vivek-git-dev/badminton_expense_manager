@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Expense History - Badminton Expense Splitter{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-md-10 offset-md-1">
+        <h1 class="page-title">
+            <i class="bi bi-clock-history"></i> Complete Expense History
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        {% if splits %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Date</th>
+                            <th class="text-end">Court (₹)</th>
+                            <th class="text-end">Shuttlecock (₹)</th>
+                            <th class="text-end">Total (₹)</th>
+                            <th>Players</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for split in splits %}
+                            <tr>
+                                <td>
+                                    <strong>{{ split.date.strftime('%d %b %Y, %H:%M') }}</strong>
+                                </td>
+                                <td class="text-end">₹{{ "%.2f"|format(split.court_amount) }}</td>
+                                <td class="text-end">₹{{ "%.2f"|format(split.shuttlecock_amount) }}</td>
+                                <td class="text-end">
+                                    <strong>₹{{ "%.2f"|format(split.get_total_expense()) }}</strong>
+                                </td>
+                                <td>
+                                    {% for sp in split.split_players[:2] %}
+                                        <span class="badge bg-secondary">{{ sp.player.name }}</span>
+                                    {% endfor %}
+                                    {% if split.split_players|length > 2 %}
+                                        <span class="badge bg-secondary">+{{ split.split_players|length - 2 }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('view_split', split_id=split.id) }}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info" role="alert">
+                <i class="bi bi-info-circle"></i>
+                No expense history yet. <a href="{{ url_for('create_split') }}">Create your first split</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

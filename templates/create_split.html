@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Create New Split - Badminton Expense Splitter{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-md-8 offset-md-2">
+        <h1 class="page-title">
+            <i class="bi bi-plus-circle"></i> Create New Split
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <!-- Court Details -->
+                    <h5 class="mb-3">
+                        <i class="bi bi-building"></i> Court Details
+                    </h5>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="court_amount" class="form-label">Court Amount (₹)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="court_amount" name="court_amount" 
+                                       step="1" min="0" required placeholder="e.g. 1000">
+                            </div>
+                            <small class="form-text text-muted">Total court booking cost (integers)</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="total_hours" class="form-label">Total Hours Played</label>
+                            <select class="form-select" id="total_hours" name="total_hours" required>
+                                {% for h in range(1,6) %}
+                                    <option value="{{ h }}">{{ h }} hour{{ 's' if h>1 }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-text text-muted">Select total hours (max 5)</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="shuttlecock_amount" class="form-label">Shuttlecock Expense (₹)</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="shuttlecock_amount" name="shuttlecock_amount" 
+                                   step="1" min="0" required placeholder="e.g. 500">
+                        </div>
+                        <small class="form-text text-muted">Cost of shuttlecocks used (integers)</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="notes" class="form-label">Notes (Optional)</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="2" 
+                                  placeholder="e.g. Weekend match at Sports Complex"></textarea>
+                    </div>
+
+                    <!-- Players Selection -->
+                    <h5 class="mb-3">
+                        <i class="bi bi-people"></i> Select Players
+                    </h5>
+                    
+                    <div class="mb-4">
+                        <div id="players-container">
+                            {% if players %}
+                                <div class="row">
+                                    {% for player in players %}
+                                        <div class="col-md-6 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="player_{{ player.id }}" 
+                                                       name="players" value="{{ player.id }}">
+                                                <label class="form-check-label" for="player_{{ player.id }}">
+                                                    {{ player.name }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                    No players found. <a href="{{ url_for('add_player') }}">Add a player</a> first.
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> Create Split & Add Attendance
+                        </button>
+                        <a href="{{ url_for('home') }}" class="btn btn-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

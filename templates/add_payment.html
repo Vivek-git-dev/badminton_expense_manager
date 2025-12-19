@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Add Payment - Badminton Expense Splitter{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-md-6 offset-md-3">
+        <h1 class="page-title">
+            <i class="bi bi-plus-circle"></i> Record Payment
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Split Details</h5>
+                <p class="mb-2">
+                    <strong>Date:</strong> {{ split.date.strftime('%d %b %Y') }}
+                </p>
+                <p class="mb-2">
+                    <strong>Total Expense:</strong> ₹{{ "%.2f"|format(split.get_total_expense()) }}
+                </p>
+                <p>
+                    <strong>Players:</strong>
+                    {% for sp in split.split_players %}
+                        <span class="badge bg-info">{{ sp.player.name }}</span>
+                    {% endfor %}
+                </p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="payer_id" class="form-label">Who is paying?</label>
+                        <select class="form-select" id="payer_id" name="payer_id" required>
+                            <option value="">-- Select Player --</option>
+                            {% for player in players %}
+                                <option value="{{ player.id }}">{{ player.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">Amount (₹)</label>
+                        <input type="number" class="form-control" id="amount" name="amount" 
+                               step="0.01" required placeholder="e.g. 500">
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="notes" class="form-label">Notes (Optional)</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="2" 
+                                  placeholder="e.g. Paid via UPI"></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle"></i> Record Payment
+                        </button>
+                        <a href="{{ url_for('view_split', split_id=split.id) }}" class="btn btn-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

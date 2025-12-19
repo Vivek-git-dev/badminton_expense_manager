@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Player Stats - Badminton Expense Splitter{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-md-10 offset-md-1">
+        <h1 class="page-title">
+            <i class="bi bi-bar-chart"></i> {{ player.name }}'s Statistics
+        </h1>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-10 offset-md-1">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h3 class="text-danger mb-2">
+                            <i class="bi bi-cash-coin"></i>
+                        </h3>
+                        <p class="text-muted mb-1">Total Owed</p>
+                        <h4>₹{{ "%.2f"|format(total_owed) }}</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h3 class="text-success mb-2">
+                            <i class="bi bi-check-circle"></i>
+                        </h3>
+                        <p class="text-muted mb-1">Total Paid</p>
+                        <h4>₹{{ "%.2f"|format(total_paid) }}</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        {% if balance > 0 %}
+                            <h3 class="text-warning mb-2">
+                                <i class="bi bi-exclamation-circle"></i>
+                            </h3>
+                            <p class="text-muted mb-1">Balance</p>
+                            <h4 class="text-danger">₹{{ "%.2f"|format(balance) }} (Owes)</h4>
+                        {% elif balance < 0 %}
+                            <h3 class="text-success mb-2">
+                                <i class="bi bi-hand-thumbs-up"></i>
+                            </h3>
+                            <p class="text-muted mb-1">Balance</p>
+                            <h4 class="text-success">₹{{ "%.2f"|format(-balance) }} (Credit)</h4>
+                        {% else %}
+                            <h3 class="text-info mb-2">
+                                <i class="bi bi-check2"></i>
+                            </h3>
+                            <p class="text-muted mb-1">Balance</p>
+                            <h4>₹0 (Settled)</h4>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Splits Participation -->
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-receipt"></i> Participation History
+                </h5>
+            </div>
+            {% if player_splits %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th class="text-end">Court Cost (₹)</th>
+                                <th class="text-end">Shuttlecock (₹)</th>
+                                <th class="text-end">Total (₹)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for split in player_splits %}
+                                {% set settlement = split.get_player_settlements()[player.id] %}
+                                <tr>
+                                    <td>{{ split.date.strftime('%d %b %Y') }}</td>
+                                    <td class="text-end">₹{{ "%.2f"|format(settlement['court_expense']) }}</td>
+                                    <td class="text-end">₹{{ "%.2f"|format(settlement['shuttlecock_expense']) }}</td>
+                                    <td class="text-end">
+                                        <strong>₹{{ "%.2f"|format(settlement['total_expense']) }}</strong>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('view_split', split_id=split.id) }}" class="btn btn-sm btn-primary">
+                                            View
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="card-body text-center text-muted">
+                    <i class="bi bi-inbox"></i> No participation history yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Back Button -->
+<div class="row mt-4">
+    <div class="col-md-10 offset-md-1">
+        <a href="{{ url_for('players_list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Players
+        </a>
+    </div>
+</div>
+{% endblock %}
