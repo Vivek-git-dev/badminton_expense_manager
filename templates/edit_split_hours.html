@@ -32,24 +32,25 @@
 
         <form method="POST">
             {% for hour in hours %}
+                {% set slot_index = loop.index %}
                 <div class="hour-section">
                     <h6 class="mb-3">
-                        <i class="bi bi-clock"></i> Hour {{ hour }}
+                        <i class="bi bi-clock"></i> Slot {{ hour }}
                         <span class="badge bg-primary float-end">
-                            ₹{{ "%.2f"|format(split.court_amount / split.total_hours) }} for this hour
+                            ₹{{ "%.2f"|format(split.court_amount / (split.total_hours * 2)) }} for this slot
                         </span>
                     </h6>
                     
-                    <p class="text-muted mb-2">Select players who played in hour {{ hour }}:</p>
+                    <p class="text-muted mb-2">Select players who played in this 30-minute slot:</p>
                     
                     <div class="row">
                         {% for sp in split_players %}
                             <div class="col-md-6 mb-2">
                                 <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" 
-                                           id="hour_{{ hour }}_player_{{ sp.player.id }}"
-                                           name="hour_{{ hour }}_players" value="{{ sp.player.id }}" checked>
-                                    <label class="form-check-label" for="hour_{{ hour }}_player_{{ sp.player.id }}">
+                                     <input class="form-check-input" type="checkbox" 
+                                         id="hour_{{ slot_index }}_player_{{ sp.player.id }}"
+                                         name="hour_{{ slot_index }}_players" value="{{ sp.player.id }}" checked>
+                                     <label class="form-check-label" for="hour_{{ slot_index }}_player_{{ sp.player.id }}">
                                         {{ sp.player.name }}
                                     </label>
                                 </div>
@@ -80,9 +81,9 @@
                     <i class="bi bi-info-circle"></i> How it Works
                 </h6>
                 <p class="mb-0 small">
-                    For each hour, select all players who were present during that hour. 
-                    The court cost for each hour will be split equally among those players. 
-                    Players joining later will get their share for fewer hours.
+                    For each 30-minute slot, select all players who were present during that slot. 
+                    The court cost for each slot will be split equally among those players. 
+                    Players joining later will get their share for fewer slots.
                 </p>
             </div>
         </div>

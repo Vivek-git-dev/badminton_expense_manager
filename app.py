@@ -252,12 +252,16 @@ def edit_split_hours(split_id):
             # Clear existing hourly attendance
             HourlyAttendance.query.filter_by(split_id=split_id).delete()
             
-            # Get hourly data from form
-            for i in range(1, int(split.total_hours) + 1):
+            # Calculate number of half-hour slots
+            num_slots = int(split.total_hours * 2)
+            
+            # Get half-hourly data from form
+            for i in range(1, num_slots + 1):
                 player_ids = request.form.getlist(f'hour_{i}_players')
                 
                 if player_ids:
-                    court_cost = float(split.court_amount) / split.total_hours
+                    # Each slot is 0.5 hours, so divide court cost accordingly
+                    court_cost = float(split.court_amount) / (split.total_hours * 2)
                     ha = HourlyAttendance(
                         split_id=split_id,
                         hour=i,
@@ -276,9 +280,11 @@ def edit_split_hours(split_id):
             flash(f'Error updating hourly attendance: {str(e)}', 'error')
     
     split_players = split.split_players
-    hours = list(range(1, int(split.total_hours) + 1))
+    # Generate list of half-hour slots (1, 1.5, 2, 2.5, etc.)
+    num_slots = int(split.total_hours * 2)
+    hours = [round(i * 0.5, 1) for i in range(1, num_slots + 1)]
     
-    return render_template('edit_split_hours.html', split=split, split_players=split_players, hours=hours)
+    return render_template('edit_split_hours.html', split=split, split_players=split_players, hours=hours, num_slots=num_slots)
 
 
 @app.route('/split/<int:split_id>')
@@ -308,6 +314,23 @@ def view_split(split_id):
     
     return render_template('view_split.html', split=split, settlements=settlements, 
                          payments=payments, balances=balances, owes_dict=owes_dict, paid_dict=paid_dict)
+
+
+@app.route('/split/<int:split_id>/delete', methods=['POST'])
+def delete_split(split_id):
+    """Delete a split and all associated data"""
+    split = Split.query.get_or_404(split_id)
+    try:
+        split_date = split.date.strftime('%d %B %Y')
+        # Delete the split - cascading deletes will handle related records
+        db.session.delete(split)
+        db.session.commit()
+        flash(f'Split from {split_date} deleted successfully!', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error deleting split: {str(e)}', 'error')
+    
+    return redirect(url_for('home'))
 
 
 @app.route('/player/new', methods=['GET', 'POST'])
@@ -437,7 +460,8 @@ def whatsapp_share(split_id):
     for ha in hourly_attendance:
         for player_id_str in ha.player_ids.split(','):
             player_id = int(player_id_str.strip())
-            hours_per_player[player_id] = hours_per_player.get(player_id, 0) + 1
+            # Each attendance record is a 30-minute slot, so add 0.5 hours
+            hours_per_player[player_id] = hours_per_player.get(player_id, 0) + 0.5
     
     # Build message
     message = f"*Badminton Expense Split*\n"
@@ -452,7 +476,7 @@ def whatsapp_share(split_id):
     message += "*Total Expenses Per Player(Court & Shuttlecock):*\n"
     for player_id, settlement in settlements.items():
         hours = hours_per_player.get(player_id, 0)
-        message += f"• {settlement['player_name']} ({hours} hrs): ₹{settlement['total_expense']:.2f}\n"
+        message += f"• {settlement['player_name']} ({hours:.1f} hrs): ₹{settlement['total_expense']:.2f}\n"
     
     if payments:
         message += f"\n*Payments Received:*\n"
